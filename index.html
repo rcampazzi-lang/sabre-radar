@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sabre Radar"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#D9541E"><script>(function(){var B="1796015379";try{if(location.search.indexOf("v=")>-1&&location.search.indexOf("v="+B)>-1)return;fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B="(\d+)"/);if(m&&m[1]!==B){location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})()</script><title>Sabre Radar</title>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sabre Radar"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#D9541E"><script>(function(){var B="1796018960";try{if(location.search.indexOf("v=")>-1&&location.search.indexOf("v="+B)>-1)return;fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B="(\d+)"/);if(m&&m[1]!==B){location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})()</script><title>Sabre Radar</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -227,6 +227,7 @@ body.updbusy [data-upd1]{background:var(--accent-soft)!important;color:var(--acc
 .rh{font:700 15px var(--font-head);margin:8px 0 2px}
 .rrow{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .rrow .pl{font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
+.yc{display:inline-flex;align-items:center;height:20px;padding:0 7px;margin-left:4px;border-radius:10px;font:700 11px var(--font-body);background:var(--fill);color:var(--muted);vertical-align:middle;white-space:nowrap;font-variant-numeric:tabular-nums}.rrow.g1 .yc,.rrow.g2 .yc,.rrow.g3 .yc,.pod .yc{background:rgba(255,255,255,.55);color:inherit}
 .rrow small{display:block;color:var(--muted);font-size:12px}
 .rrow.g1{background:#f3d77a;color:#3a2d00;border-color:#d9b94a}.rrow.g2{background:#dfe3e8;color:#22262b;border-color:#b9c0c9}.rrow.g3{background:#e8bd94;color:#3a2108;border-color:#c9946a}
 .rrow.g1 small,.rrow.g2 small,.rrow.g3 small{color:inherit;opacity:.75}
@@ -1884,6 +1885,17 @@ function resOf(c,e){return RES&&RES[EK(c,e)]||null}
 const RS={};
 function rview(R){const a=[];if(R.poules&&R.poules.length)a.push(["poules","Poules"]);if(R.classement_poules&&R.classement_poules.length)a.push(["apres","Après poules"]);if(R.tableau&&R.tableau.some(t=>t.matches.some(m=>m.a&&m.a.name)))a.push(["tableau","Tableau"]);if(R.final&&R.final.length)a.push(["final","Classement final"]);return a}
 let ARCH=null,HIST=[];
+/* NAIS-BEGIN : année dans la catégorie (M13/1, M13/2) d'après naissances.json (années de naissance lues dans les PDF FFE) */
+let NAIS=null,NAISK=null;
+const nkS=s=>(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z]+/g," ").trim().split(" ").filter(Boolean).sort().join(" ");
+function naisY(name,lic){if(!NAIS)return 0;if(lic&&NAIS.lic&&NAIS.lic[lic])return NAIS.lic[lic];
+  if(!NAISK){NAISK={};for(const [k,y] of Object.entries(NAIS.nom||{}))NAISK[nkS(k)]=y;(D.tir||[]).forEach(t=>{const y=NAIS.lic&&NAIS.lic[t[2]];if(y)NAISK[nkS(t[0]+" "+t[1])]=y})}
+  return NAISK[nkS(name)]||0}
+function yCat(by,dIso){if(!by)return "";const d=dIso?new Date(dIso+"T12:00:00"):new Date();const E=d.getMonth()>=7?d.getFullYear()+1:d.getFullYear();const a=E-by;
+  for(const [lo,hi,c] of [[8,9,"M9"],[10,11,"M11"],[12,13,"M13"],[14,15,"M15"],[16,17,"M17"],[18,20,"M20"]])if(a>=lo&&a<=hi)return c+"/"+(a-lo+1);return ""}
+function ycT(name,lic,dIso){const c=yCat(naisY(name,lic),dIso);if(!c)return "";const n=+c.split("/")[1];return `<span class="yc" title="${n===1?"1re":n+"e"} année de la catégorie">${c}</span>`}
+function ycR(R,id){const p=R&&R.players&&R.players[id];if(!p)return "";const c=D.comps[RS.ci];return ycT(p[0]+" "+p[1],"",c&&c.d)}
+/* NAIS-END */
 function finPoules(){
   if(!RES)return;
   for(const k in RES)(RES[k].res||[]).forEach(r=>{
@@ -1970,7 +1982,7 @@ function vapres(R){
 function vfinal(R){
   const q=(RS.q||"").toLowerCase();
   const cnt={};R.final.forEach(r=>cnt[r.pl]=(cnt[r.pl]||0)+1);
-  const rows=R.final.filter(r=>!q||(pname(R,r.id)+" "+pclub(R,r.id)).toLowerCase().includes(q)).map(r=>`<div class="rrow ${r.pl<=3?"g"+r.pl:""}"><div class="pl">${r.pl}${cnt[r.pl]>1?"T":""}</div><div><b>${pfl(R,r.id)}${flk(R,r.id,esc(pname(R,r.id)))}</b> ${rStat(R,r.id)}<small>${esc(pclub(R,r.id))}</small></div></div>`).join("");
+  const rows=R.final.filter(r=>!q||(pname(R,r.id)+" "+pclub(R,r.id)).toLowerCase().includes(q)).map(r=>`<div class="rrow ${r.pl<=3?"g"+r.pl:""}"><div class="pl">${r.pl}${cnt[r.pl]>1?"T":""}</div><div><b>${pfl(R,r.id)}${flk(R,r.id,esc(pname(R,r.id)))}</b> ${rStat(R,r.id)}${ycR(R,r.id)}<small>${esc(pclub(R,r.id))}</small></div></div>`).join("");
   return `<input class="rsearch" id="rsq" type="search" placeholder="Chercher un tireur ou un club" value="${esc(RS.q||"")}"><div class="mini">${R.final.length} classés${R.fin_src==="poules"?" · classement après le dernier tour de poules (pas de tableau)":""}</div><div style="display:flex;flex-direction:column;gap:4px" id="rfin">${rows||'<div class="empty">Aucun résultat.</div>'}</div>`;
 }
 const RND=["Finale","Demi-finales","Quarts de finale","Tableau de 16","Tableau de 32","Tableau de 64","Tableau de 128","Tableau de 256"];
@@ -2060,7 +2072,7 @@ function results(ci,ei,view,gi){
   if(PWIDE!==false)$("#sheet").dataset.wide="1";
   if(LIVEBK)BACK=liveSheet;
   const ni=$("#sheet").querySelector(".inner");if(ni&&keep)ni.scrollTop=st;
-  const q=$("#rsq");if(q)q.addEventListener("input",ev=>{RS.q=ev.target.value;const f=$("#rfin");if(f){const R2=R;const qq=RS.q.toLowerCase();const cnt={};R2.final.forEach(r=>cnt[r.pl]=(cnt[r.pl]||0)+1);f.innerHTML=R2.final.filter(r=>!qq||(pname(R2,r.id)+" "+pclub(R2,r.id)).toLowerCase().includes(qq)).map(r=>`<div class="rrow ${r.pl<=3?"g"+r.pl:""}"><div class="pl">${r.pl}${cnt[r.pl]>1?"T":""}</div><div><b>${pfl(R2,r.id)}${flk(R2,r.id,esc(pname(R2,r.id)))}</b> ${rStat(R2,r.id)}<small>${esc(pclub(R2,r.id))}</small></div></div>`).join("")}});
+  const q=$("#rsq");if(q)q.addEventListener("input",ev=>{RS.q=ev.target.value;const f=$("#rfin");if(f){const R2=R;const qq=RS.q.toLowerCase();const cnt={};R2.final.forEach(r=>cnt[r.pl]=(cnt[r.pl]||0)+1);f.innerHTML=R2.final.filter(r=>!qq||(pname(R2,r.id)+" "+pclub(R2,r.id)).toLowerCase().includes(qq)).map(r=>`<div class="rrow ${r.pl<=3?"g"+r.pl:""}"><div class="pl">${r.pl}${cnt[r.pl]>1?"T":""}</div><div><b>${pfl(R2,r.id)}${flk(R2,r.id,esc(pname(R2,r.id)))}</b> ${rStat(R2,r.id)}${ycR(R2,r.id)}<small>${esc(pclub(R2,r.id))}</small></div></div>`).join("")}});
 }
 
 let TYO={};try{TYO=JSON.parse(localStorage.getItem("ffe-tyo")||"{}")}catch(e){}
@@ -2857,10 +2869,10 @@ function renderFfeList(cur){
   const rows=flt?cur.rows.filter(r=>(!q||(r[1]+" "+r[2]+" "+r[3]).toLowerCase().includes(q))&&tvPass(tirI(r),r[3],true)):cur.rows;
   $("#t-count").textContent=rows.length+" tireur"+(rows.length>1?"s":"")+(flt?" trouvé"+(rows.length>1?"s":""):" classé"+(rows.length>1?"s":""));
   const head=`<div class="ffeh"><span class="fb"><i></i>FFE officiel</span><h2>${esc(cur.n)}</h2><div class="fs">${esc(cur.niv)} · ${esc(cur.sx)} ${esc(KL(K.cat))}${cur.maj?" · mis à jour le "+fmtJ(cur.maj):""}</div></div>`;
-  const pc=(r,n)=>{const nm=fNm(r).split(" ");return `<button type="button" class="pp p${n}" data-fr="${esc(r[5])}" data-fl="${cur.id}" data-fi="${cur.rows.indexOf(r)}">${n===1?'<svg width="26" height="20" viewBox="0 0 26 20" fill="#F3D77A" aria-hidden="true"><path d="M2 17 0 5l7 5 6-9 6 9 7-5-2 12z"/></svg>':""}<span class="pa" style="--h:${hue(r[5]||r[1])}">${esc((r[2][0]||"")+(r[1][0]||""))}</span><span class="pn">${esc(fNm(r))}</span>${gradeTag(ratingRowF(r,cur))}${stRow(r)}<span class="pt">${fPts(r[4])} pts</span><span class="pb">${r[0]}</span></button>`};
+  const pc=(r,n)=>{const nm=fNm(r).split(" ");return `<button type="button" class="pp p${n}" data-fr="${esc(r[5])}" data-fl="${cur.id}" data-fi="${cur.rows.indexOf(r)}">${n===1?'<svg width="26" height="20" viewBox="0 0 26 20" fill="#F3D77A" aria-hidden="true"><path d="M2 17 0 5l7 5 6-9 6 9 7-5-2 12z"/></svg>':""}<span class="pa" style="--h:${hue(r[5]||r[1])}">${esc((r[2][0]||"")+(r[1][0]||""))}</span><span class="pn">${esc(fNm(r))}</span>${gradeTag(ratingRowF(r,cur))}${ycT(fNm(r),r[5])}${stRow(r)}<span class="pt">${fPts(r[4])} pts</span><span class="pb">${r[0]}</span></button>`};
   const top=[];
   const pod=top.length?`<div class="pod ffe"><div class="pc">${pc(top[1],2)}${pc(top[0],1)}${pc(top[2],3)}</div></div>`:"";
-  const body=rows.slice(top.length,300).map(r=>`<button class="trow ${r[0]<=3?"m"+r[0]:""}" data-fr="${esc(r[5])}" data-fl="${cur.id}" data-fi="${cur.rows.indexOf(r)}"><span class="krank ffe ${r[0]<=3?"top":""}">${r[0]}</span><div style="min-width:0"><div class="nm">${esc(fNm(r))} <span class="eg">${gradeTag(ratingRowF(r,cur))}${stRow(r)}</span></div><div class="sub">${esc(r[3])}</div></div><div class="kpts">${fPts(r[4])}<small>pts</small></div></button>`).join("");
+  const body=rows.slice(top.length,300).map(r=>`<button class="trow ${r[0]<=3?"m"+r[0]:""}" data-fr="${esc(r[5])}" data-fl="${cur.id}" data-fi="${cur.rows.indexOf(r)}"><span class="krank ffe ${r[0]<=3?"top":""}">${r[0]}</span><div style="min-width:0"><div class="nm">${esc(fNm(r))} <span class="eg">${gradeTag(ratingRowF(r,cur))}${ycT(fNm(r),r[5])}${stRow(r)}</span></div><div class="sub">${esc(r[3])}</div></div><div class="kpts">${fPts(r[4])}<small>pts</small></div></button>`).join("");
   $("#t-list").innerHTML=head+pod+(body?TH(["#","Tireur","Club","Points",""]):"")+body+(rows.length>300?`<div class="mini">300 premiers affichés sur ${rows.length}. Utilise la recherche pour trouver un tireur.</div>`:"")+`<div class="ffefoot">Classement officiel publié par la FFE (ffescrime.fr), mis à jour chaque semaine. Distinct de l’indicateur Sabre Radar, calculé à partir des résultats Greg.</div>`;
 }
 const JEU=["M9","M11","M13"];
@@ -3057,9 +3069,9 @@ function renderElo(){
   if(flt)L=L.filter(x=>(!q||(x.name+" "+x.club).toLowerCase().includes(q))&&(!K.hp||!x.v.prov)&&tvPass(x.i,x.club));
   $("#t-count").textContent=L.length?L.length+" tireur"+(L.length>1?"s":"")+(flt?" sur "+tot:" avec une force estimée"):"";
   const POD=[];
-  const pcell=(x,n)=>{const nm=x.name.split(" ");return `<button type="button" class="pp p${n}" ${x.i!==undefined?`data-t="${x.i}"`:""}>${n===1?'<svg width="26" height="20" viewBox="0 0 26 20" fill="#F3D77A" aria-hidden="true"><path d="M2 17 0 5l7 5 6-9 6 9 7-5-2 12z"/></svg>':""}<span class="pa" style="--h:${hue(x.k)}">${esc((nm[0][0]||"")+((nm[1]||"")[0]||""))}</span><span class="pn">${esc(x.name)}</span>${gradeTag(x.v)}${stBtn(x.i)}<span class="pt">${x.v.nm} matchs</span><span class="pb">${x.rk}</span></button>`};
+  const pcell=(x,n)=>{const nm=x.name.split(" ");return `<button type="button" class="pp p${n}" ${x.i!==undefined?`data-t="${x.i}"`:""}>${n===1?'<svg width="26" height="20" viewBox="0 0 26 20" fill="#F3D77A" aria-hidden="true"><path d="M2 17 0 5l7 5 6-9 6 9 7-5-2 12z"/></svg>':""}<span class="pa" style="--h:${hue(x.k)}">${esc((nm[0][0]||"")+((nm[1]||"")[0]||""))}</span><span class="pn">${esc(x.name)}</span>${gradeTag(x.v)}${ycT(x.name)}${stBtn(x.i)}<span class="pt">${x.v.nm} matchs</span><span class="pb">${x.rk}</span></button>`};
   const pod=POD.length?`<div class="pod"><div class="pc">${pcell(POD[1],2)}${pcell(POD[0],1)}${pcell(POD[2],3)}</div></div>`:"";
-  $("#t-list").innerHTML=pod+(L.length?TH(["#","Tireur","Club · matchs","Elo",""]):"")+(L.length?L.slice(POD.length,150).map(x=>`<button class="trow ${x.rk<=3?"m"+x.rk:""}" ${x.i!==undefined?`data-t="${x.i}"`:""}><span class="krank ${x.rk<=3?"top":""}">${x.rk}</span><div style="min-width:0"><div class="nm">${esc(x.name)} <span class="eg">${gradeTag(x.v)}${stBtn(x.i)}</span></div><div class="sub">${esc(x.club||"")} · ${x.v.nm} match${x.v.nm>1?"s":""}${x.sur?" · ↑ surclassé":""}</div></div><div class="kpts">${x.v.e}<small>Elo</small></div></button>`).join(""):`<div class="empty">Aucune force estimée pour ${esc(K.sx)} ${esc(KL(K.cat))}${flt?" avec ces filtres":""}.</div>`)+(L.length>150?`<div class="mini">150 premiers affichés sur ${L.length}. Utilise la recherche ou les filtres.</div>`:"");
+  $("#t-list").innerHTML=pod+(L.length?TH(["#","Tireur","Club · matchs","Elo",""]):"")+(L.length?L.slice(POD.length,150).map(x=>`<button class="trow ${x.rk<=3?"m"+x.rk:""}" ${x.i!==undefined?`data-t="${x.i}"`:""}><span class="krank ${x.rk<=3?"top":""}">${x.rk}</span><div style="min-width:0"><div class="nm">${esc(x.name)} <span class="eg">${gradeTag(x.v)}${ycT(x.name)}${stBtn(x.i)}</span></div><div class="sub">${esc(x.club||"")} · ${x.v.nm} match${x.v.nm>1?"s":""}${x.sur?" · ↑ surclassé":""}</div></div><div class="kpts">${x.v.e}<small>Elo</small></div></button>`).join(""):`<div class="empty">Aucune force estimée pour ${esc(K.sx)} ${esc(KL(K.cat))}${flt?" avec ces filtres":""}.</div>`)+(L.length>150?`<div class="mini">150 premiers affichés sur ${L.length}. Utilise la recherche ou les filtres.</div>`:"");
 }
 function tvClubs(q){
   const m=new Map();
@@ -3126,11 +3138,11 @@ function renderSR(){
   $("#t-intro").textContent=RES?"Classement glissant sur 12 mois · résultats du "+fd(kWin().from)+" au "+fd(kWin().ref):"chargement…";
   $("#t-count").textContent=L.length?L.length+" tireur"+(L.length>1?"s":"")+(flt?" trouvé":" classé")+(L.length>1?"s":""):"";
   const POD=[];
-  const pcell=(x,n)=>{const nm=x.name.split(" ");return `<button type="button" class="pp p${n}" data-kt="${esc(x.k)}">${n===1?'<svg width="26" height="20" viewBox="0 0 26 20" fill="#F3D77A" aria-hidden="true"><path d="M2 17 0 5l7 5 6-9 6 9 7-5-2 12z"/></svg>':""}<span class="pa" style="--h:${hue(x.k)}">${esc((nm[0][0]||"")+((nm[1]||"")[0]||""))}</span><span class="pn">${esc(x.name)}</span>${gradeTag(ratingIn(x.k,K.sx+"|"+K.cat))}${stK(x.k)}<span class="pt">${Math.round(x.tot)} pts</span><span class="pb">${x.rk}</span></button>`};
+  const pcell=(x,n)=>{const nm=x.name.split(" ");return `<button type="button" class="pp p${n}" data-kt="${esc(x.k)}">${n===1?'<svg width="26" height="20" viewBox="0 0 26 20" fill="#F3D77A" aria-hidden="true"><path d="M2 17 0 5l7 5 6-9 6 9 7-5-2 12z"/></svg>':""}<span class="pa" style="--h:${hue(x.k)}">${esc((nm[0][0]||"")+((nm[1]||"")[0]||""))}</span><span class="pn">${esc(x.name)}</span>${gradeTag(ratingIn(x.k,K.sx+"|"+K.cat))}${ycT(x.name)}${stK(x.k)}<span class="pt">${Math.round(x.tot)} pts</span><span class="pb">${x.rk}</span></button>`};
   const podHTML=POD.length?`<div class="pod"><div class="pc">${pcell(POD[1],2)}${pcell(POD[0],1)}${pcell(POD[2],3)}</div></div>`:"";
   $("#t-list").innerHTML=podHTML+(L.length?TH(["#","Tireur","Club · résultats","Points",""]):"")+(L.length?L.slice(POD.length,150).map((x,i)=>{
     const nm=x.name.split(" ");const ini=(nm[0][0]||"")+((nm[1]||"")[0]||"");
-    return `<button class="trow ${x.rk<=3?"m"+x.rk:""}" data-kt="${esc(x.k)}"><span class="krank ${x.rk<=3?"top":""}">${x.rk}</span><div style="min-width:0"><div class="nm">${esc(x.name)} <span class="eg">${gradeTag(ratingIn(x.k,K.sx+"|"+K.cat))}${stK(x.k)}</span></div><div class="sub">${esc(x.club||"")} · ${x.L.length} résultat${x.L.length>1?"s":""}</div></div><div class="kpts">${Math.round(x.tot)}<small>pts</small></div></button>`}).join(""):`<div class="empty">Aucun résultat pour ${esc(K.sx)} ${esc(KL(K.cat))} cette saison.</div>`);
+    return `<button class="trow ${x.rk<=3?"m"+x.rk:""}" data-kt="${esc(x.k)}"><span class="krank ${x.rk<=3?"top":""}">${x.rk}</span><div style="min-width:0"><div class="nm">${esc(x.name)} <span class="eg">${gradeTag(ratingIn(x.k,K.sx+"|"+K.cat))}${ycT(x.name)}${stK(x.k)}</span></div><div class="sub">${esc(x.club||"")} · ${x.L.length} résultat${x.L.length>1?"s":""}</div></div><div class="kpts">${Math.round(x.tot)}<small>pts</small></div></button>`}).join(""):`<div class="empty">Aucun résultat pour ${esc(K.sx)} ${esc(KL(K.cat))} cette saison.</div>`);
 }
 function kDetail(k){
   const x=klassList().find(y=>y.k===k);if(!x)return;
@@ -3468,6 +3480,7 @@ window.saveRet=function(){try{sessionStorage.setItem("ffe-ret",JSON.stringify({t
   const go=()=>window.scrollTo(0,r.y||0);setTimeout(go,300);setTimeout(go,1200)}catch(e){}})();
  fetch("greg_statut.json?"+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.eps)GST=j.eps}).catch(()=>{});
 fetch("resultats.json?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.eps){RES=j.eps;RBUILT=j.built||"";mergeArc();applyDec();applySeason();renderComps();renderTir();renderParcours();if(S.tab==="t")renderTV()}}).catch(()=>{});
+fetch("naissances.json?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.lic){NAIS=j;NAISK=null;try{renderTir();if(S.tab==="t")renderTV()}catch(e){}}}).catch(()=>{});
 fetch("archive.json?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.eps){ARCH=j.eps;mergeArc();renderTir();if(S.tab==="t")renderTV()}}).catch(()=>{});
 fieGhLoad();
 fetch("candidats.json?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.pend){CAND=j;applyDec();renderComps();admBadge();if(S.tab==="m")renderAdmin()}}).catch(()=>{});
