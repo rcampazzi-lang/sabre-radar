@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sabre Radar"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#D9541E"><script>(function(){var B="1797230115";try{if(location.search.indexOf("v=")>-1&&location.search.indexOf("v="+B)>-1)return;fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B="(\d+)"/);if(m&&m[1]!==B){location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})()</script><title>Sabre Radar</title>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sabre Radar"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#D9541E"><script>(function(){var B="1797230355";try{if(location.search.indexOf("v=")>-1&&location.search.indexOf("v="+B)>-1)return;fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B="(\d+)"/);if(m&&m[1]!==B){location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})()</script><title>Sabre Radar</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -908,9 +908,15 @@ function openPill(c){
 }
 const catShort=s=>{const t=s.split(", ");const nm=x=>x==="SENIOR"?"Sén.":x==="VET"?"Vét.":x;return t.length>2?nm(t[0])+" → "+nm(t[t.length-1]):t.map(nm).join(" · ")};
 let DIM=false;
+/* SCORE-LIVE : une épreuve n'a des « Résultats » que lorsque le classement général est publié (Greg ou PDF FFE) ; avant, c'est « Score live » */
+const offR=r=>!!(r.final&&r.final.length&&r.fin_src!=="poules");
+function offFin(X){if(!X||!X.res||!X.res.some(offR))return false;const nm=p=>(p[0]+" "+p[1]).toUpperCase(),ok=new Set();X.res.filter(offR).forEach(r=>Object.values(r.players||{}).forEach(p=>ok.add(nm(p))));
+  return X.res.every(r=>offR(r)||(!(r.tableau||[]).some(t=>(t.matches||[]).length)&&Object.values(r.players||{}).every(p=>ok.has(nm(p)))))}
+const resLab=X=>offFin(X)?"Résultats":"Score live";
+const resBtn=X=>offFin(X)?`${ICON.trophy}Résultats`:`<i style="width:8px;height:8px;border-radius:50%;background:#E5484D;display:inline-block;margin-right:6px"></i>Score live`;
 function epBtn(c,e){
   const i=c.eps.indexOf(e);const l=e.s==="Hommes"?"H":e.s==="Dames"?"D":"Mixte";
-  const r=resOf(c,e)?`<button class="rs" data-res="${c.id}:${i}::0" aria-label="Résultats ${esc(epLabel(e))}">${ICON.trophy}Résultats</button>`:"";
+  const r=resOf(c,e)?`<button class="rs" data-res="${c.id}:${i}::0" aria-label="${resLab(resOf(c,e))} ${esc(epLabel(e))}">${resBtn(resOf(c,e))}</button>`:"";
   const dim=DIM&&(S.cats.size||S.sx||S.open||S.inscrits)&&!epMatch(e);
   return `<span class="eg"${dim?' style="opacity:.42"':""}>${e.n?`<button class="cnt${favN(c,e)?" fv":""}" data-eng="${c.id}:${i}" aria-label="Voir les ${e.n} inscrits ${esc(epLabel(e))}"><b>${l}</b> ${e.n}${favN(c,e)?`<i class="fst">★${favN(c,e)>1?favN(c,e):""}</i>`:""}</button>`:`<span class="cnt z"><b>${l}</b> 0</span>`}${r}${r?"":EGL[c.k]?`<a class="egb" href="${esc(EGL[c.k])}" target="_blank" rel="noopener" aria-label="Page En Garde">${EGI}</a>`:""}${r?"":PROV.map(P=>{const u=lnkOf(c,P.id);return u?`<a class="egb" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Page ${P.n}">${pchip(P)}</a>`:""}).join("")}</span>`;
 }
@@ -1089,8 +1095,8 @@ function renderHero(){
   const mp=(g.cs.find(x=>x.mp)||{}).mp||"";
   const act=g.cs.length>1?`data-grp="${GRP.push(g)-1}"`:`data-comp="${c.id}"`;
   const nt=(g.cs.find(x=>x.nt)||{}).nt||"";
-  let rs="";for(const x of g.cs){const ei=x.eps.findIndex(e=>resOf(x,e));if(ei>=0){rs=`${x.id}:${ei}::0`;break}}
-  h.innerHTML=`<div class="hero" ${act} tabindex="0" role="button" aria-label="Fiche ${esc(c.v)}"><span class="hl">Prochaine suivie · ${when}</span><h2>${esc(c.v)}</h2><div class="hs">${esc(names)} · ${esc(date)}</div>${fi.length?`<div class="hf"><span class="hav">${av2}</span><span>${fi.length} favori${fi.length>1?"s":""} inscrit${fi.length>1?"s":""}</span></div>`:""}<div class="hb">${mp?`<a href="${esc(mp)}" target="_blank" rel="noopener">${RT}Itinéraire</a>`:""}${nt?`<a href="${esc(nt)}" target="_blank" rel="noopener">Note d'organisation</a>`:""}${rs?`<button type="button" class="rs" data-res="${rs}" aria-label="Résultats">${ICON.trophy}Résultats</button>`:""}</div></div>`;
+  let rs="",rsX=null;for(const x of g.cs)x.eps.forEach((e,ei)=>{const X=resOf(x,e);if(X&&(!rsX||(offFin(rsX)&&!offFin(X)))){rsX=X;rs=`${x.id}:${ei}::0`}});
+  h.innerHTML=`<div class="hero" ${act} tabindex="0" role="button" aria-label="Fiche ${esc(c.v)}"><span class="hl">Prochaine suivie · ${when}</span><h2>${esc(c.v)}</h2><div class="hs">${esc(names)} · ${esc(date)}</div>${fi.length?`<div class="hf"><span class="hav">${av2}</span><span>${fi.length} favori${fi.length>1?"s":""} inscrit${fi.length>1?"s":""}</span></div>`:""}<div class="hb">${mp?`<a href="${esc(mp)}" target="_blank" rel="noopener">${RT}Itinéraire</a>`:""}${nt?`<a href="${esc(nt)}" target="_blank" rel="noopener">Note d'organisation</a>`:""}${rs?`<button type="button" class="rs" data-res="${rs}" aria-label="${resLab(rsX)}">${resBtn(rsX)}</button>`:""}</div></div>`;
 }
 
 let LIVEBK=false;
@@ -1106,7 +1112,7 @@ function renderLive(){
 function epState(X){
   if(!X||!X.res||!X.res.length)return ["Inscriptions","w"];
   const V=rview(X.res[0]).map(v=>v[0]);
-  if(X.done||V.includes("final"))return ["Terminé","d"];
+  if(offFin(X))return ["Terminé","d"];
   if(V.includes("tableau"))return ["Tableau en cours","l"];
   if(V.includes("poules")||V.includes("apres"))return ["Poules en cours","l"];
   return ["Inscriptions","w"];
@@ -1208,7 +1214,7 @@ function engages(ci,ei){
   const evo=hn&&hn.length>1?`<div class="mini">Évolution des inscrits : ${hn.map(([d,n])=>fd(d).replace(/^\S+ /,"")+" : "+n).join(" · ")}</div>`:"";
   const vn=!all&&c.eps[ei].vn?`<div class="mini">Par catégorie : ${Object.entries(c.eps[ei].vn).map(([k,n])=>k+" : "+n).join(" · ")}</div>`:"";
   const chips=withN.length>1?`<div class="chips">${chip("Tous",all,`data-eng="${ci}:all"`)}${withN.map(([e,i])=>chip(epLabel(e)+" · "+e.n,!all&&i===Number(ei),`data-eng="${ci}:${i}"`)).join("")}</div>`:"";
-  const body=`<div class="btns"><button type="button" class="btn sm" data-comp="${ci}">Fiche compétition</button></div>`+chips+evo+vn+(rows.length?`<div class="mini">${rows.length} tireur${rows.length>1?"s":""}</div>`+rows.map(t=>t.eg?`<div class="li"><div>${esc(t[0])} ${esc(t[1])}<br><small>${esc(t[6])}</small></div></div>`:`<div class="li"><div><button data-t="${D.tir.indexOf(t)}">${esc(t[0])} ${esc(t[1])}</button> ${gradeTag(eloEng(t,all?null:c.eps[ei],c))}<br><small>${esc(t[6])} · <button class="lnk2" data-ts="${D.tir.indexOf(t)}">voir ses stats</button></small></div><span class="tag">${t[3]?CATL[t[3]]:"–"}${t[4]?" ↑ "+CATL[t[4]]:""}</span></div>`).join("")+(all||!resOf(c,c.eps[ei])?"":`<button class="btn primary" style="margin-top:6px" data-res="${ci}:${ei}::0">Résultats</button>`)+(all||!c.eps[ei].u?"":`<a class="btn" style="margin-top:6px;text-align:center" href="${esc(c.eps[ei].u)}" target="_blank" rel="noopener">Page FFE des engagés</a>`):`<div class="empty">Aucun engagé pour l'instant.</div>`);
+  const body=`<div class="btns"><button type="button" class="btn sm" data-comp="${ci}">Fiche compétition</button></div>`+chips+evo+vn+(rows.length?`<div class="mini">${rows.length} tireur${rows.length>1?"s":""}</div>`+rows.map(t=>t.eg?`<div class="li"><div>${esc(t[0])} ${esc(t[1])}<br><small>${esc(t[6])}</small></div></div>`:`<div class="li"><div><button data-t="${D.tir.indexOf(t)}">${esc(t[0])} ${esc(t[1])}</button> ${gradeTag(eloEng(t,all?null:c.eps[ei],c))}<br><small>${esc(t[6])} · <button class="lnk2" data-ts="${D.tir.indexOf(t)}">voir ses stats</button></small></div><span class="tag">${t[3]?CATL[t[3]]:"–"}${t[4]?" ↑ "+CATL[t[4]]:""}</span></div>`).join("")+(all||!resOf(c,c.eps[ei])?"":`<button class="btn primary" style="margin-top:6px" data-res="${ci}:${ei}::0">${resLab(resOf(c,c.eps[ei]))}</button>`)+(all||!c.eps[ei].u?"":`<a class="btn" style="margin-top:6px;text-align:center" href="${esc(c.eps[ei].u)}" target="_blank" rel="noopener">Page FFE des engagés</a>`):`<div class="empty">Aucun engagé pour l'instant.</div>`);
   const keep=$("#sheet").querySelector(".inner");const st=keep?keep.scrollTop:0;
   sheet(`${esc(c.v)} · ${esc(title)}<div class="sub" style="font-weight:400">${esc(fd(c.d))} · ${esc(c.n)}</div>`,body);
 }
@@ -1362,7 +1368,7 @@ function egZonesHTML(it,msg){
   const rows=EGU.map(([id,lab])=>{const inf=egInfo(z,id);const m=(msg&&msg[id])||(EGST.last&&EGST.last[id]);
     return `<div class="zr${inf?" ok":""}"><div class="zl"><b>${lab}</b><small${m&&m.err?' style="color:var(--bad)"':""}>${m?esc(m.t):inf?"✓ "+esc(inf):"À coller"}</small></div>${inf?`<button class="x2" data-egzdel="${id}" aria-label="Effacer">×</button>`:""}<button class="btn sm${inf&&id!=="tab"?"":" primary"}" data-egpaste="${id}">${id==="tab"?(inf?"Ajouter":"Coller"):inf?"Remplacer":"Coller"}</button></div><textarea class="egta" data-egz="${id}" rows="3" hidden placeholder="Colle ici la page (HTML)"></textarea>${id==="tab"?egTabDetail(z):""}`}).join("");
   const has=Object.keys(z).length>0;
-  return `${rows}${has?`<div class="btns" style="margin-top:6px"><button class="btn primary" data-res="${D.comps.indexOf(c)}:${c.eps.indexOf(e)}::0">Voir les résultats</button></div>`:""}`}
+  return `${rows}${has?`<div class="btns" style="margin-top:6px"><button class="btn primary" data-res="${D.comps.indexOf(c)}:${c.eps.indexOf(e)}::0">${offFin(resOf(c,e))?"Voir les résultats":"Score live"}</button></div>`:""}`}
 function egIngest(id,v){
   const it=egItem(),c=it.c,e=it.e,key=EK(c,e);
   try{const p=egParse(v);const kind=EGU.find(x=>x[0]===id)[0];
@@ -1900,24 +1906,10 @@ let NAISD=null,NAISDK=null;
 function naisD(name,lic){if(!NAISD)return "";if(lic&&NAISD.lic&&NAISD.lic[lic])return NAISD.lic[lic];
   if(!NAISDK){NAISDK={};for(const [k,v] of Object.entries(NAISD.nom||{}))NAISDK[nkS(k)]=v;(D.tir||[]).forEach(t=>{const v=NAISD.lic&&NAISD.lic[t[2]];if(v)NAISDK[nkS(t[0]+" "+t[1])]=v})}
   return NAISDK[nkS(name)]||""}
-function finPoules(){
-  if(!RES)return;
-  for(const k in RES)(RES[k].res||[]).forEach(r=>{
-    const cs=(k.split("|")[1]||"").split(",").map(x=>x.trim());
-    if(!cs.length||!cs.every(c=>c==="M9"||c==="M11")){if(r.fin_src==="poules"){delete r.final;delete r.fin_src}return}/* règle réservée aux petites catégories */
-    if(r.final&&r.final.length)return;
-    if((r.tableau||[]).some(t=>(t.matches||[]).length))return;
-    const cp=(r.classement_poules||[]).filter(c=>(c.rows||[]).length);if(!cp.length)return;
-    const last=cp.reduce((a,b)=>(b.tour||0)>=(a.tour||0)?b:a),pl=r.players||{};let f=null;
-    if(last.rows.every(x=>Number.isInteger(x.pl)))f=last.rows.filter(x=>pl[x.id]).map(x=>({pl:x.pl,id:x.id})).sort((a,b)=>a.pl-b.pl);
-    else{/* dernier tour en poules de niveau : n° de poule, puis place dans la poule */
-      const ps=(r.poules||[]).filter(po=>po.tour===last.tour).sort((a,b)=>(+a.poule||0)-(+b.poule||0));let ok=ps.length>0;const order=[];
-      ps.forEach(po=>{const rows=po.rows||[];if(!rows.length||!rows.every(x=>Number.isInteger(x.pl))){ok=false;return}rows.slice().sort((a,b)=>a.pl-b.pl).forEach(x=>order.push(x.id))});
-      const ids=new Set(last.rows.map(x=>x.id));
-      if(ok&&order.length===ids.size&&order.every(i=>ids.has(i)&&pl[i]))f=order.map((id,i)=>({pl:i+1,id}));
-    }
-    if(f&&f.length){r.final=f;r.fin_src="poules"}
-  });
+function finPoules(){ /* SCORE-LIVE : plus de classement final déduit des poules */
+  const st=r=>{if(r.fin_src==="poules"){delete r.final;delete r.fin_src}};
+  if(RES)for(const k in RES)(RES[k].res||[]).forEach(st);
+  if(ARCH)for(const k in ARCH)((ARCH[k].e||{}).res||[]).forEach(st);
 }
 function mergeArc(){
   finPoules();
@@ -2302,7 +2294,7 @@ function tireur(i){
     ${(()=>{const pl=ps.map(([c,e])=>placeN(c,e,t)).filter(Boolean);const b=pl.length?Math.min(...pl):0;return `<div class="tiles"><div><b>${Math.max(t[5],ps.length)}</b><small>participation${Math.max(t[5],ps.length)>1?"s":""}</small></div><div><b>${pl.filter(x=>x<=3).length}</b><small>podium${pl.filter(x=>x<=3).length>1?"s":""}</small></div><div class="hi"><b>${b?rkLbl(b):"–"}</b><small>meilleure place</small></div></div>`})()}
     <div class="row"><span class="tag n">Principale : ${t[3]?CATL[t[3]]:"–"}${(()=>{const c=yCat(naisY(t[0]+" "+t[1],t[2]));if(!c||c.split("/")[0]!==t[3])return "";const n=+c.split("/")[1];return " · "+(n===1?"1re":n+"e")+" année"})()}</span>${(()=>{const y=naisY(t[0]+" "+t[1],t[2]);const dd=naisD(t[0]+" "+t[1],t[2]);return dd||y?`<span class="tag">Naissance : ${dd||y}</span>`:""})()}<span class="tag">Surclassé : ${t[4]?CATL[t[4]]:"–"}</span><span class="tag">${Math.max(t[5],ps.length)} participation${Math.max(t[5],ps.length)>1?"s":""} · saison ${seasonLbl(SEASON)}</span>${autres?`<span class="tag">${autres} autre${autres>1?"s":""} saison${autres>1?"s":""}</span>`:""}</div>`+
     `<div class="seg" style="margin:8px 0 2px"><button aria-pressed="${TFT!=="s"}" data-ftab="c">Compétitions</button><button aria-pressed="${TFT==="s"}" data-ftab="s">Statistiques</button></div><div id="ft-c" ${TFT==="s"?"hidden":""}>`+
-    ps.map(([c,e])=>`<div class="li"><div><b>${esc(fd(c.d))}</b> · ${clk(c)}<br><small>${esc(c.n)} · ${esc(epLabel(e))}</small></div>${resOf(c,e)?`<span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">${placeOf(c,e,t)}<button class="rs st" data-eps="${c.id}:${c.eps.indexOf(e)}:${i}" aria-label="Statistiques de l'épreuve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Stats</button><button class="rs" data-res="${c.id}:${c.eps.indexOf(e)}::0" aria-label="Résultats">${ICON.trophy}Résultats</button></span>`:""}</div>`).join("")+`</div><div id="ft-s" ${TFT==="s"?"":"hidden"}>${statsHTML(t,i)}</div>`);
+    ps.map(([c,e])=>`<div class="li"><div><b>${esc(fd(c.d))}</b> · ${clk(c)}<br><small>${esc(c.n)} · ${esc(epLabel(e))}</small></div>${resOf(c,e)?`<span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">${placeOf(c,e,t)}<button class="rs st" data-eps="${c.id}:${c.eps.indexOf(e)}:${i}" aria-label="Statistiques de l'épreuve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Stats</button><button class="rs" data-res="${c.id}:${c.eps.indexOf(e)}::0" aria-label="${resLab(resOf(c,e))}">${resBtn(resOf(c,e))}</button></span>`:""}</div>`).join("")+`</div><div id="ft-s" ${TFT==="s"?"":"hidden"}>${statsHTML(t,i)}</div>`);
 }
 /* ===== Statistiques tireur (saison en cours, résultats Greg) ===== */
 let TFT="c",STC=null,STM="r",STCT="";
@@ -2786,7 +2778,7 @@ function epFiche(ci,ei,gi,pid){
   ${a.pm?`<div class="sec">Poules</div><div class="mini">${a.pw} victoire${a.pw>1?"s":""} sur ${a.pm} match${a.pm>1?"s":""} · ${a.ptd} touches données, ${a.ptr} reçues</div>`:""}
   ${tm?`<div class="mini" style="margin-top:8px">Tableau : ${a.tw} V, ${a.tl} D · ${a.ttd} touches données, ${a.ttr} reçues.</div>`:""}`;
   }
-  sheet(head,`<div class="stats"><div class="btns">${ti!==undefined?`<button type="button" class="btn sm" data-t="${ti}">Fiche tireur</button>`:""}<button type="button" class="btn sm" data-comp="${ci}">Fiche compétition</button><button type="button" class="btn sm" data-res="${ci}:${ei}::${gi}">Résultats</button></div>${tiles}<div class="chips" style="margin:6px 0 10px">${tabs.map(([k,l])=>chip(l,EPS.tab===k,`data-ept="${k}"`)).join("")}</div>${panel}</div>`);
+  sheet(head,`<div class="stats"><div class="btns">${ti!==undefined?`<button type="button" class="btn sm" data-t="${ti}">Fiche tireur</button>`:""}<button type="button" class="btn sm" data-comp="${ci}">Fiche compétition</button><button type="button" class="btn sm" data-res="${ci}:${ei}::${gi}">${resLab(resOf(c,e))}</button></div>${tiles}<div class="chips" style="margin:6px 0 10px">${tabs.map(([k,l])=>chip(l,EPS.tab===k,`data-ept="${k}"`)).join("")}</div>${panel}</div>`);
 }
 
 const TH=a=>`<div class="tbh">${a.map(x=>`<span>${x}</span>`).join("")}</div>`;

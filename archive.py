@@ -17,6 +17,9 @@ try: A = json.load(open(arch_p, encoding="utf-8"))
 except Exception: A = {}
 eps = A.get("eps", {})
 OLD = json.loads(json.dumps(eps))
+for _x in eps.values():   # plus de classement final déduit des poules
+    for _r in _x.get("e", {}).get("res", []):
+        if _r.get("fin_src") == "poules": _r.pop("final", None); _r.pop("fin_src", None)
 R = json.load(open(res_p, encoding="utf-8")).get("eps", {})
 def score(e):
     rs = e.get("res", [])
