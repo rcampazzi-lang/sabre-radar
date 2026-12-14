@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sabre Radar"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#D9541E"><script>(function(){var B="1797225155";try{if(location.search.indexOf("v=")>-1&&location.search.indexOf("v="+B)>-1)return;fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B="(\d+)"/);if(m&&m[1]!==B){location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})()</script><title>Sabre Radar</title>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sabre Radar"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#D9541E"><script>(function(){var B="1797230115";try{if(location.search.indexOf("v=")>-1&&location.search.indexOf("v="+B)>-1)return;fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B="(\d+)"/);if(m&&m[1]!==B){location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})()</script><title>Sabre Radar</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -1949,7 +1949,7 @@ const clk=c=>{const i=D.comps.indexOf(c);return i<0?esc(c.v):`<button type="butt
 function pname(R,id,short){const p=R.players[id];if(!p)return "#"+id;return short?`${p[0]} ${p[1]}`:`${p[0]} ${p[1]}`}
 function pclub(R,id){const p=R.players[id];return p?p[2]:""}
 function fv(v){return (Math.round(v*100)/100).toFixed(2)}
-const eloP=(R,id)=>{const q=R.players&&R.players[id];if(!q)return null;try{const k=nkey(q[0],q[1]);let g=CURG;if(g&&g.startsWith("Mixte|")){const m=R.sx&&R.sx[id];g=m==="D"?"Dames|"+g.slice(6):m==="H"?"Hommes|"+g.slice(6):"";if(!g)return null}return g?ratingIn(k,g):(ratingAll()[k]||null)}catch(e){return null}};
+const eloP=(R,id)=>{const q=R.players&&R.players[id];if(!q)return null;try{const k=nkey(q[0],q[1]);let g=CURG;if(R.pm&&g&&R.sx[id])g=(R.sx[id]==="D"?"Dames":"Hommes")+g.slice(g.indexOf("|"));if(g&&g.startsWith("Mixte|")){const m=R.sx&&R.sx[id];g=m==="D"?"Dames|"+g.slice(6):m==="H"?"Hommes|"+g.slice(6):"";if(!g)return null}return g?ratingIn(k,g):(ratingAll()[k]||null)}catch(e){return null}};
 function poolLv(R,tour){
   const ps=R.poules.filter(p=>p.tour===tour),all=[];
   const lv=ps.map(p=>{const v=p.rows.map(r=>eloP(R,r.id)).filter(Boolean).map(x=>x.e);v.forEach(x=>all.push(x));
@@ -2294,7 +2294,7 @@ function tireur(i){
   D.comps.forEach(c=>{if(inSeason(c))c.eps.forEach(e=>{if(e.l.includes(i))ps.push([c,e])})});
   const nk0=nkey(t[0],t[1]);
   D.comps.forEach(c=>{if(inSeason(c))c.eps.forEach(e=>{if(e.l.includes(i))return;const X=resOf(c,e);if(!X||!X.res)return;
-    if(X.res.some(r=>Object.values(r.players||{}).some(p=>nkey(p[0],p[1])===nk0)))ps.push([c,e])})});
+    if(X.res.some(r=>Object.entries(r.players||{}).some(([id,p])=>nkey(p[0],p[1])===nk0&&pmOk(e,r,id))))ps.push([c,e])})});
   const autres=D.comps.filter(c=>!inSeason(c)&&c.eps.some(e=>e.l.includes(i))).length;
   ps.sort((a,b)=>a[0].d.localeCompare(b[0].d));
   sheet(`<div style="display:flex;align-items:center;gap:12px">${av(t,"lg")}<div style="min-width:0">${esc(t[0])} ${esc(t[1])}${ycT(t[0]+" "+t[1],t[2])}<div class="sub">${esc(t[6])} · licence ${esc(t[2])}</div></div></div>`,
@@ -2346,7 +2346,7 @@ function statsAll(CF){CF=CF||"";
         const cp=((r.classement_poules||[]).find(x=>x.tour===1)||(r.classement_poules||[])[0]||{}).rows||[];
         const fin={};(r.final||[]).forEach(f=>{fin[f.id]=f.pl});const n=(r.final||[]).length;
         new Set([...Object.keys(A),...Object.keys(fin)]).forEach(id=>{
-          const p=pl[id];if(!p)return;const sk=(r.gid&&r.gid!=="eg"?r.gid:EK(c,e)+(r.sub?"|"+r.sub:""))+"|"+id;if(seen.has(sk))return;seen.add(sk);
+          const p=pl[id];if(!p||!pmOk(e,r,id))return;const sk=(r.gid&&r.gid!=="eg"?r.gid:EK(c,e)+(r.sub?"|"+r.sub:""))+"|"+id;if(seen.has(sk))return;seen.add(sk);
           const pc=pcat(p[3])||single,ecat=single||pc;if(CF&&ecat!==CF)return;
           const nk=nkey(p[0],p[1]);const o=get(nk,p[1]+" "+p[0],p[2]);o.club=p[2]||o.club;o.ne++;if(ecat)o.ec[ecat]=(o.ec[ecat]||0)+1;if(pc)o.cat[pc]=(o.cat[pc]||0)+1;{const sx1=rsx(e,r,id);if(sx1)o.sx[sx1]=(o.sx[sx1]||0)+1}
           const a=A[id]||{pm:0,pw:0,ptd:0,ptr:0,tw:0,tl:0,ttd:0,ttr:0,nmS:0,nmN:0,opp:{},pn:0,pq:0,pf:0,ms:[],pms:[],pools:[]};
@@ -2382,7 +2382,8 @@ const sMet={
    Un pool par sexe et catégorie ; prior centré sur 1500 ; la fiabilité (± et « ? ») dépend du nombre de matchs. */
 const FS=400/Math.LN10;let FRC=null;const FNAME={},FCATN={},FCATD={};let FALT={};const FOR=new Set(),FOR0=new Set(),LOC=new Set();/* FOR : tireurs étrangers vus seulement dans les résultats FIE ; ils servent au calcul de la force des Français mais ne sont jamais classés */
 /* sexe d'un tireur dans une épreuve : celui de l'épreuve, ou (épreuve mixte) celui noté dans le résultat (r.sx) ; "" si inconnu */
-const rsx=(e,r,id)=>{if(e.s!=="Mixte")return e.s;const m=r&&r.sx&&r.sx[id];return m==="D"?"Dames":m==="H"?"Hommes":""};
+/* POULES-MIXTES */const rsx=(e,r,id)=>{if(e.s!=="Mixte"&&!(r&&r.pm))return e.s;const m=r&&r.sx&&r.sx[id];return m==="D"?"Dames":m==="H"?"Hommes":""};
+const pmOk=(e,r,id)=>!r.pm||rsx(e,r,id)===e.s;
 const epG=e=>{const cs=e.c.split(", ").map(x=>pcat(x)||x);return cs.length===1&&KCATS.includes(cs[0])?e.s+"|"+cs[0]:""};
 let CURG="";
 const MLAD=["M9","M11","M13","M15","M17","M20"];
@@ -2406,7 +2407,7 @@ function forceMatches(){
         const pl=r.players||{},by={};for(const id in pl){by[nkey(pl[id][0],pl[id][1])]=id;by[nkey(pl[id][1],pl[id][0])]=id}
         const info=id=>{const p=pl[id];if(!p)return null;const nk0=nkey(p[0],p[1]);if(r.src==="fie"){if(p[2]!=="FRA")FOR0.add(nk0)}else LOC.add(nk0);if(!FNAME[nk0])FNAME[nk0]=[p[0]+" "+p[1],p[2]||""];const pc0=pcat(p[3]);if(pc0&&(!FCATD[nk0]||c.d>=FCATD[nk0])){FCATN[nk0]=pc0;FCATD[nk0]=c.d}if(!pc0&&single){const a=FALT[nk0]||(FALT[nk0]={});a[single]=(a[single]||0)+1}return [nk0,pc0||single]};
         const add=(a,b,sa,sb)=>{const A=info(a),B=info(b);if(!A||!B||A[0]===B[0])return;
-          const sxa=rsx(e,r,a),sxb=rsx(e,r,b);if(!sxa||sxa!==sxb)return;/* épreuve mixte : seuls les matchs entre tireurs du même sexe comptent */const sxm=sxa;
+          const sxa=rsx(e,r,a),sxb=rsx(e,r,b);if(!sxa||sxa!==sxb)return;if(r.pm&&sxa!==e.s)return;/* épreuve mixte : seuls les matchs entre tireurs du même sexe comptent */const sxm=sxa;
           if(single){(PL[A[0]]=PL[A[0]]||new Set()).add(single);(PL[B[0]]=PL[B[0]]||new Set()).add(single)}
           if(sa===null||sb===null||sa===sb)return;
           const [x,y,sw,sl]=sa>sb?[A,B,sa,sb]:[B,A,sb,sa];ALL.push([x[0],y[0],(sw-sl)/Math.max(sw,sl),c.d,sxm])};
@@ -2686,7 +2687,7 @@ function epCompare(ci,ei,gi,R,G,id,a,fp,cr){
   const sigE=(c,e,f,n)=>[c.d,c.v,epLabel(e),f,n].join('|');
   const me=met(a,fp,G.n,cr),O=[],seen=new Set([sigE(D.comps[ci],D.comps[ci].eps[ei],fp,G.n)]);
   D.comps.forEach((c2,ci2)=>{if(!inSeason(c2))return;c2.eps.forEach((e2,ei2)=>{if(ci2===ci&&ei2===ei)return;const X2=resOf(c2,e2);if(!X2||!X2.res)return;
-    X2.res.forEach((r2,g2)=>{const f=Object.keys(r2.players||{}).find(i=>nkey(r2.players[i][0],r2.players[i][1])===nk);if(!f)return;
+    X2.res.forEach((r2,g2)=>{const f=Object.keys(r2.players||{}).find(i=>nkey(r2.players[i][0],r2.players[i][1])===nk);if(!f||!pmOk(e2,r2,f))return;
       const G2=epAgg(r2),a2=G2.A[f],fp2=G2.fin[f];if(!a2&&fp2===undefined)return;
       const sg2=sigE(c2,e2,fp2,G2.n);if(seen.has(sg2))return;seen.add(sg2);
       O.push({c:c2,e:e2,ci:ci2,ei:ei2,g:g2,id:f,fp:fp2,n:G2.n,m:met(a2,fp2,G2.n,G2.cp.find(x=>String(x.id)===String(f)))})})})});
@@ -3827,7 +3828,7 @@ function build(CF){
         const seen=new Set();
         const touch=id=>{const k=K(id);if(!k)return null;const o=gp(k,NM(id),pl[id][2]||"");if(pl[id][2])o.club=pl[id][2];
           if(!seen.has(id)){seen.add(id);const sx=rsx(e,R,id),pc=pcat(pl[id][3])||single;if(sx&&pc){const g=sx+"|"+pc;o.grp[g]=(o.grp[g]||0)+1}}return o};
-        const add=(a,b,sa,sb,wa,st,extra)=>{const A=touch(a),B=touch(b);if(!A||!B||A.k===B.k)return;
+        const add=(a,b,sa,sb,wa,st,extra)=>{if(R.pm&&rsx(e,R,a)!==e.s)return;const A=touch(a),B=touch(b);if(!A||!B||A.k===B.k)return;
           PAIR.add(A.k<B.k?A.k+"~"+B.k:B.k+"~"+A.k);
           const base={c,e,ek,d:c.d,st,lim,...extra};
           A.M.push({...base,on:B.k,nm:B.nm,s1:sa,s2:sb,w:wa});B.M.push({...base,on:A.k,nm:A.nm,s1:sb,s2:sa,w:!wa})};

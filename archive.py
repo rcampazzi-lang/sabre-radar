@@ -46,7 +46,7 @@ for key, e in R.items():
             ids = [f.get("id") for f in r.get("final", [])]
             if len(ids) > 1.3 * max(1, len(set(ids))): return True
         return False
-    if old and score(old["e"]) > score(e) and not e.get("greg_faux") and not _incoh(old["e"]):   # on ne remplace jamais par un résultat moins complet
+    if old and score(old["e"]) > score(e) and not e.get("greg_faux") and not e.get("pm") and not _incoh(old["e"]):   # on ne remplace jamais par un résultat moins complet
         keep += 1; continue
     if old: upd += 1
     else: new += 1
