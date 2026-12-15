@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sabre Radar"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#D9541E"><script>(function(){var B="1797322281";try{if(location.search.indexOf("v=")>-1&&location.search.indexOf("v="+B)>-1)return;fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B="(\d+)"/);if(m&&m[1]!==B){location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})()</script><title>Sabre Radar</title>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sabre Radar"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#D9541E"><script>(function(){var B="1797329372";try{if(location.search.indexOf("v=")>-1&&location.search.indexOf("v="+B)>-1)return;fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B="(\d+)"/);if(m&&m[1]!==B){location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})()</script><title>Sabre Radar</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -1096,7 +1096,8 @@ function renderHero(){
   const act=g.cs.length>1?`data-grp="${GRP.push(g)-1}"`:`data-comp="${c.id}"`;
   const nt=(g.cs.find(x=>x.nt)||{}).nt||"";
   let rs="",rsX=null;for(const x of g.cs)x.eps.forEach((e,ei)=>{const X=resOf(x,e);if(X&&(!rsX||(offFin(rsX)&&!offFin(X)))){rsX=X;rs=`${x.id}:${ei}::0`}});
-  h.innerHTML=`<div class="hero" ${act} tabindex="0" role="button" aria-label="Fiche ${esc(c.v)}"><span class="hl">Prochaine suivie · ${when}</span><h2>${esc(c.v)}</h2><div class="hs">${esc(names)} · ${esc(date)}</div>${fi.length?`<div class="hf"><span class="hav">${av2}</span><span>${fi.length} favori${fi.length>1?"s":""} inscrit${fi.length>1?"s":""}</span></div>`:""}<div class="hb">${mp?`<a href="${esc(mp)}" target="_blank" rel="noopener">${RT}Itinéraire</a>`:""}${nt?`<a href="${esc(nt)}" target="_blank" rel="noopener">Note d'organisation</a>`:""}${rs?`<button type="button" class="rs" data-res="${rs}" aria-label="${resLab(rsX)}">${resBtn(rsX)}</button>`:""}</div></div>`;
+  h.innerHTML=`<div class="hero" ${act} tabindex="0" role="button" aria-label="Fiche ${esc(c.v)}"><span class="hl">Prochaine suivie · ${when}</span><h2>${esc(c.v)}</h2><div class="hs">${esc(names)} · ${esc(date)}</div>${fi.length?`<div class="hf"><span class="hav">${av2}</span><span>${fi.length} favori${fi.length>1?"s":""} inscrit${fi.length>1?"s":""}</span></div>`:""}<div class="hobj" id="hobj"></div><div class="hb">${mp?`<a href="${esc(mp)}" target="_blank" rel="noopener">${RT}Itinéraire</a>`:""}${nt?`<a href="${esc(nt)}" target="_blank" rel="noopener">Note d'organisation</a>`:""}${rs?`<button type="button" class="rs" data-res="${rs}" aria-label="${resLab(rsX)}">${resBtn(rsX)}</button>`:""}</div></div>`;
+  setTimeout(()=>{try{const el=$("#hobj");if(el)el.innerHTML=heroObj(g)}catch(x){}},40);
 }
 
 let LIVEBK=false;
@@ -1214,7 +1215,7 @@ function engages(ci,ei){
   const evo=hn&&hn.length>1?`<div class="mini">Évolution des inscrits : ${hn.map(([d,n])=>fd(d).replace(/^\S+ /,"")+" : "+n).join(" · ")}</div>`:"";
   const vn=!all&&c.eps[ei].vn?`<div class="mini">Par catégorie : ${Object.entries(c.eps[ei].vn).map(([k,n])=>k+" : "+n).join(" · ")}</div>`:"";
   const chips=withN.length>1?`<div class="chips">${chip("Tous",all,`data-eng="${ci}:all"`)}${withN.map(([e,i])=>chip(epLabel(e)+" · "+e.n,!all&&i===Number(ei),`data-eng="${ci}:${i}"`)).join("")}</div>`:"";
-  const body=`<div class="btns"><button type="button" class="btn sm" data-comp="${ci}">Fiche compétition</button></div>`+chips+evo+vn+(rows.length?`<div class="mini">${rows.length} tireur${rows.length>1?"s":""}</div>`+rows.map(t=>t.eg?`<div class="li"><div>${esc(t[0])} ${esc(t[1])}<br><small>${esc(t[6])}</small></div></div>`:`<div class="li"><div><button data-t="${D.tir.indexOf(t)}">${esc(t[0])} ${esc(t[1])}</button> ${gradeTag(eloEng(t,all?null:c.eps[ei],c))}<br><small>${esc(t[6])} · <button class="lnk2" data-ts="${D.tir.indexOf(t)}">voir ses stats</button></small></div><span class="tag">${t[3]?CATL[t[3]]:"–"}${t[4]?" ↑ "+CATL[t[4]]:""}</span></div>`).join("")+(all||!resOf(c,c.eps[ei])?"":`<button class="btn primary" style="margin-top:6px" data-res="${ci}:${ei}::0">${resLab(resOf(c,c.eps[ei]))}</button>`)+(all||!c.eps[ei].u?"":`<a class="btn" style="margin-top:6px;text-align:center" href="${esc(c.eps[ei].u)}" target="_blank" rel="noopener">Page FFE des engagés</a>`):`<div class="empty">Aucun engagé pour l'instant.</div>`);
+  const body=`<div class="btns"><button type="button" class="btn sm" data-comp="${ci}">Fiche compétition</button>${!all&&objCatOf(c.eps[ei])&&c.eps[ei].s!=="Mixte"&&c.eps[ei].l.length>=3?`<button type="button" class="btn sm primary" data-obj="${ci}:${ei}">Objectifs</button>`:""}</div>`+chips+evo+vn+(rows.length?`<div class="mini">${rows.length} tireur${rows.length>1?"s":""}</div>`+rows.map(t=>t.eg?`<div class="li"><div>${esc(t[0])} ${esc(t[1])}<br><small>${esc(t[6])}</small></div></div>`:`<div class="li"><div><button data-t="${D.tir.indexOf(t)}">${esc(t[0])} ${esc(t[1])}</button> ${gradeTag(eloEng(t,all?null:c.eps[ei],c))}<br><small>${esc(t[6])} · <button class="lnk2" data-ts="${D.tir.indexOf(t)}">voir ses stats</button></small></div><span class="tag">${t[3]?CATL[t[3]]:"–"}${t[4]?" ↑ "+CATL[t[4]]:""}</span></div>`).join("")+(all||!resOf(c,c.eps[ei])?"":`<button class="btn primary" style="margin-top:6px" data-res="${ci}:${ei}::0">${resLab(resOf(c,c.eps[ei]))}</button>`)+(all||!c.eps[ei].u?"":`<a class="btn" style="margin-top:6px;text-align:center" href="${esc(c.eps[ei].u)}" target="_blank" rel="noopener">Page FFE des engagés</a>`):`<div class="empty">Aucun engagé pour l'instant.</div>`);
   const keep=$("#sheet").querySelector(".inner");const st=keep?keep.scrollTop:0;
   sheet(`${esc(c.v)} · ${esc(title)}<div class="sub" style="font-weight:400">${esc(fd(c.d))} · ${esc(c.n)}</div>`,body);
 }
@@ -2762,7 +2763,7 @@ function epFiche(ci,ei,gi,pid){
     if(fp)rows+=ms("Place finale",`${rkLbl(fp)}${G.n?" / "+G.n:""}`);
     panel=`<div class="mini" style="margin:0 0 6px">${nW} V, ${nL} D · ${a.ptd+a.ttd} touches données, ${a.ptr+a.ttr} reçues</div>${rows||'<div class="empty">Aucun match pour ce filtre.</div>'}`;
   }else if(EPS.tab==="cmp"){
-    panel=CP.none?`<div class="mini">Pas d'autre compétition de la saison dans cette catégorie (${esc(CPL(CP))}) avec résultats pour ce tireur : comparaison impossible.</div>`:`<div class="mini" style="margin:0 0 6px">Cette compétition comparée à ses ${CP.n} autre${CP.n>1?"s":""} épreuve${CP.n>1?"s":""} ${esc(CPL(CP))} de la saison.</div><div class="list">${CP.tb}</div><div class="sec">Ses autres compétitions</div><div class="list">${CP.lst}</div>`;
+    panel=attBlock(c,e,R,id)+(CP.none?`<div class="mini">Pas d'autre compétition de la saison dans cette catégorie (${esc(CPL(CP))}) avec résultats pour ce tireur : comparaison impossible.</div>`:`<div class="mini" style="margin:0 0 6px">Cette compétition comparée à ses ${CP.n} autre${CP.n>1?"s":""} épreuve${CP.n>1?"s":""} ${esc(CPL(CP))} de la saison.</div><div class="list">${CP.tb}</div><div class="sec">Ses autres compétitions</div><div class="list">${CP.lst}</div>`);
   }else{
     panel=`${a.pm?`<div class="sec">Poules (comparé aux autres tireurs de l'épreuve)</div>`:""}
   ${cRow("Victoires en poule",rate(a.pw,a.pm,3),F(x=>rate(x.pw,x.pm,3)),1,pct)}
@@ -3212,6 +3213,7 @@ document.addEventListener("click",ev=>{
     else{$("#lk-"+pid).style.borderColor="var(--bad)";return true}
     saveLK();egSet(D.comps.indexOf(c),gg?GRP.indexOf(gg):null)}return true}
   if(b.dataset.egsave||b.dataset.egdel){const id=Number(b.dataset.egsave||b.dataset.egdel),c=D.comps.find(x=>x.id===id);if(c){const gg=b.dataset.eggrp!=null?GRP[Number(b.dataset.eggrp)]:null,cs=gg?gg.cs:[c];const v=($("#eg-in")?.value||"").trim();if(b.dataset.egdel)cs.forEach(x=>delete EGL[x.k]);else if(/^https?:\/\/([a-z0-9-]+\.)*engarde-service\.com\//i.test(v))cs.forEach(x=>EGL[x.k]=v);else{$("#eg-in").style.borderColor="var(--bad)";return}saveEG();try{renderComps()}catch(e){}reopen(D.comps.indexOf(c))}return}
+  if(b.dataset.obj){const [c,e]=b.dataset.obj.split(":");objSheet(Number(c),Number(e));return}
   if(b.dataset.eng){const [c,e]=b.dataset.eng.split(":");engages(Number(c),e==="all"?"all":Number(e));return}
   if(b.dataset.fav!==undefined){const i=+b.dataset.fav,l=D.tir[i][2];FAV.has(l)?FAV.delete(l):FAV.add(l);saveFav();if(FAV.has(l))SEEN.t[l]=[...tirComps(l).keys()];else delete SEEN.t[l];saveSeen();tireur(i);renderTir();renderComps();return}
   if(b.dataset.adm){admin(b.dataset.adm);return}
@@ -4037,7 +4039,7 @@ function anaHTML(t,idx){
   nkMe=nkey(t[0],t[1]);if(!STCT){const e0=(statsAll()[nkMe]||{ec:{}}).ec,ks=Object.keys(e0);STCT=e0[pcat(t[3])]?pcat(t[3]):(ks.sort((a,b)=>e0[b]-e0[a])[0]||"")}const CF=STCT||"";const P=build(CF),o=P[nkMe];
   if(!o||(!o.M.length&&!o.C.length))return `<div class="empty">Pas encore de résultats pour ce tireur${CF?" dans cette catégorie":""}.</div>`;
   CUR={P,o};
-  return `<div class="k3note">Toutes les données disponibles dans l’appli (saisons et archive), ${o.M.length} matchs et ${o.C.length} classements.${CF?" Catégorie "+esc(KL(CF))+" seulement.":""}</div>`+(()=>{const RC=CF||pcat(t[3])||"";const P2=RC?build(RC):P,o2=P2[nkMe];return o2&&o2.M.length?profil(P2,o2,nkMe,RC):profil(P,o,nkMe,"")})()+reseau(P,o)+pouleTab(o)+adn(o)+progression(o,nextField(t,idx,o))}
+  return `<div class="k3note">Toutes les données disponibles dans l’appli (saisons et archive), ${o.M.length} matchs et ${o.C.length} classements.${CF?" Catégorie "+esc(KL(CF))+" seulement.":""}</div>`+(()=>{const RC=CF||pcat(t[3])||"";const P2=RC?build(RC):P,o2=P2[nkMe];return o2&&o2.M.length?profil(P2,o2,nkMe,RC):profil(P,o,nkMe,"")})()+reseau(P,o)+pouleTab(o)+adn(o)+attCard(nkMe,CF||pcat(t[3]))+progression(o,nextField(t,idx,o))}
 function fill(){const el=document.getElementById("sm-a");if(!el)return;const i=+el.dataset.t;if(!D.tir[i])return;el.innerHTML=anaHTML(D.tir[i],i);el.dataset.done="1"}
 const _sH=statsHTML;
 statsHTML=function(t,idx){let h=_sH(t,idx);if(h.indexOf('data-smode="d"')<0)return h;
@@ -4076,3 +4078,135 @@ const st=document.createElement("style");st.textContent=`
 window.K3pLim=pLim;
 })();
 /*K3-END*/</script>
+<style>.hero .hobj{margin-top:10px;display:flex;flex-direction:column;gap:6px}.hero .hobj:empty{display:none}.hero .hobjb{align-self:flex-start;border:0;border-radius:12px;padding:7px 12px;background:rgba(255,255,255,.22);color:#fff;font:700 13px var(--font-body);text-align:left;cursor:pointer}</style>
+<script id="obj-engine">
+/* OBJECTIFS-ENGINE : simulation poules -> tableau d'une épreuve, avec la force Elo à la veille de l'épreuve */
+const OBJ={fit:{},sig:"",SK:1,SE:1,NS:1500,cache:{}};
+function objCatOf(e){const cs=String(e.c).split(", ").map(x=>pcat(x)||x);return cs.length===1&&KCATS.includes(cs[0])?cs[0]:""}
+/* force de chaque tireur d'un groupe (sexe|catégorie) calculée avec les seuls matchs des 365 jours AVANT la date d */
+function objElo(g,d){
+  ratingAll();if(OBJ.sig!==FRC.sig){OBJ.sig=FRC.sig;OBJ.fit={};OBJ.cache={}}
+  const key=g+"|"+d;if(OBJ.fit[key])return OBJ.fit[key];
+  const G=(FRC.G&&FRC.G[g])||[],d0=new Date(d+"T12:00:00Z");d0.setUTCDate(d0.getUTCDate()-365);const from=d0.toISOString().slice(0,10);
+  const ms=G.filter(m=>m[3]<d&&m[3]>from),out={m:{},n:ms.length};
+  if(ms.length>=8){const F=fitG(ms);F.ids.forEach((k,i)=>{out.m[k]={e:1500+FS*F.th[i],se:Math.min(250,FS/Math.sqrt(F.h[i])),nm:F.nm[i]}})}
+  return OBJ.fit[key]=out}
+const OBJT={};
+function objT(L){if(OBJT[L])return OBJT[L];const tab=new Float64Array(101);
+  const f=t=>{let s=0,c=1;for(let k=0;k<L;k++){s+=c*Math.pow(1-t,k);c=c*(L+k)/(k+1)}return Math.pow(t,L)*s};
+  for(let i=0;i<=100;i++){const p=i/100;let lo=0,hi=1;for(let it=0;it<40;it++){const m=(lo+hi)/2;if(f(m)<p)lo=m;else hi=m}tab[i]=(lo+hi)/2}
+  return OBJT[L]=tab}
+function objSeed(B){let o=[1,2];while(o.length<B){const m=o.length*2+1;o=o.flatMap(x=>[x,m-x])}return o}
+const OBJPL=(n)=>Math.max(1,Math.round(n/6.4));
+/* el : force de chaque entrant ; se : incertitude ; cfg {L touches en poule, pools : [[indices]], order : classement après poules imposé, n : nombre de simulations} */
+function objSim(el,se,cfg){
+  cfg=cfg||{};const N=el.length,NS=cfg.n||OBJ.NS,L=cfg.L||5,TT=objT(L),np=cfg.np||OBJPL(N);
+  const H=[];for(let i=0;i<N;i++)H.push(new Uint32Array(N+2));
+  const sp=new Float64Array(N),srk=new Float64Array(N),P=Array.from({length:N},()=>new Float64Array(N)),e=new Float64Array(N);
+  let pools=cfg.pools;
+  if(!pools&&!cfg.order){const idx=[...Array(N).keys()].sort((a,b)=>el[b]-el[a]);pools=Array.from({length:np},()=>[]);idx.forEach((x,k)=>{const r=Math.floor(k/np),c=k%np;pools[r%2?np-1-c:c].push(x)})}
+  const B=Math.max(2,Math.pow(2,Math.ceil(Math.log2(Math.max(N,2))))),pos=objSeed(B),R=Math.round(Math.log2(B));
+  const gauss=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())};
+  for(let s=0;s<NS;s++){
+    for(let i=0;i<N;i++)e[i]=el[i]+(se&&se[i]?gauss()*se[i]*OBJ.SE:0);
+    for(let i=0;i<N;i++)for(let j=0;j<N;j++)P[i][j]=1/(1+Math.pow(10,-(e[i]-e[j])*OBJ.SK/400));
+    let order;
+    if(cfg.order)order=cfg.order;
+    else{
+      const v=new Float64Array(N),m=new Float64Array(N),td=new Float64Array(N),tr=new Float64Array(N);
+      for(const pl of pools)for(let a=0;a<pl.length;a++)for(let b=a+1;b<pl.length;b++){const i=pl[a],j=pl[b],t=TT[Math.max(0,Math.min(100,Math.round(P[i][j]*100)))];let x=0,y=0;
+        while(x<L&&y<L){if(Math.random()<t)x++;else y++}
+        m[i]++;m[j]++;td[i]+=x;tr[i]+=y;td[j]+=y;tr[j]+=x;if(x>y)v[i]++;else v[j]++}
+      const rnd=new Float64Array(N).map(Math.random);
+      order=[...Array(N).keys()].sort((a,b)=>{const ra=m[a]?v[a]/m[a]:0,rb=m[b]?v[b]/m[b]:0;return rb-ra||(td[b]-tr[b])-(td[a]-tr[a])||td[b]-td[a]||rnd[a]-rnd[b]})}
+    const rank=new Int32Array(N);order.forEach((x,k)=>{rank[x]=k+1;srk[x]+=k+1});
+    let cur=Array.from({length:B},(_,i)=>pos[i]<=N?order[pos[i]-1]:-1);const lose=[];
+    while(cur.length>1){const nx=[],ls=[];
+      for(let i=0;i<cur.length;i+=2){const a=cur[i],b=cur[i+1];if(a<0){nx.push(b);continue}if(b<0){nx.push(a);continue}
+        if(Math.random()<P[a][b]){nx.push(a);ls.push(b)}else{nx.push(b);ls.push(a)}}
+      lose.push(ls);cur=nx}
+    const place=new Int32Array(N);place[cur[0]]=1;
+    for(let q=R-1;q>=0;q--){const ls=lose[q];
+      if(q===R-1)ls.forEach(x=>place[x]=2);
+      else if(q===R-2)ls.forEach(x=>place[x]=3);
+      else{const base=Math.pow(2,R-q-1)+1;ls.slice().sort((a,b)=>rank[a]-rank[b]).forEach((x,k)=>place[x]=base+k)}}
+    for(let i=0;i<N;i++){sp[i]+=place[i];H[i][Math.min(place[i],N+1)]++}}
+  return Array.from({length:N},(_,i)=>{const h=H[i];let c=0,med=N;for(let k=1;k<=N+1;k++){c+=h[k];if(c>=NS/2){med=k;break}}
+    let p3=0,p8=0;for(let k=1;k<=Math.min(3,N);k++)p3+=h[k];for(let k=1;k<=Math.min(8,N);k++)p8+=h[k];
+    return {mean:sp[i]/NS,med,p1:h[1]/NS,pod:p3/NS,t8:p8/NS,rk:srk[i]/NS}})}
+/* ---- épreuves passées : attendu avant l'épreuve, attendu après les poules, réel ---- */
+function objPast(c,e,r,sex){
+  const cat=objCatOf(e);if(!cat||!r||!r.final||!r.final.length)return null;
+  const pl=r.players||{},ids=[];
+  r.final.forEach(f=>{if(Number.isInteger(f.pl)&&pl[f.id]&&rsx(e,r,f.id)===sex&&pmOk(e,r,f.id))ids.push(f.id)});
+  const N=ids.length;if(N<3)return null;
+  const ck=[c.k,e.c,e.s,r.gid||"",sex,N].join("|");if(OBJ.cache[ck]!==undefined&&OBJ.sig===(FRC&&FRC.sig))return OBJ.cache[ck];
+  const F=objElo(sex+"|"+cat,c.d),ix=new Map(ids.map((id,i)=>[String(id),i]));
+  const el=[],se=[],nm=[];ids.forEach(id=>{const o=F.m[nkey(pl[id][0],pl[id][1])];el.push(o?o.e:1500);se.push(o?o.se:250);nm.push(o?o.nm:0)});
+  const L=cat==="M9"||cat==="M11"?4:5;
+  /* poules réelles si elles ne contiennent que des tireurs de ce sexe */
+  let pools=null;const po=(r.poules||[]).filter(p=>(p.tour||1)===1);
+  if(po.length&&po.every(p=>(p.rows||[]).every(x=>ix.has(String(x.id))))){pools=po.map(p=>p.rows.map(x=>ix.get(String(x.id))));if(pools.flat().length!==N)pools=null}
+  /* classement réel après poules (même sexe) */
+  const cp=((r.classement_poules||[]).find(x=>(x.tour||1)===1)||{}).rows||[];
+  const rk0=new Array(N).fill(null);let order=null;
+  const cs=cp.filter(x=>ix.has(String(x.id))&&typeof x.pl==="number").sort((a,b)=>a.pl-b.pl);
+  if(cs.length===N){order=cs.map(x=>ix.get(String(x.id)));cs.forEach((x,k)=>rk0[ix.get(String(x.id))]=k+1)}
+  const S0=objSim(el,se,{L,pools,n:1200});
+  const S1=order?objSim(el,se,{L,order,n:1200}):null;
+  const real=ids.map(id=>{const f=r.final.find(x=>x.id===id).pl;return 1+r.final.filter(x=>Number.isInteger(x.pl)&&pl[x.id]&&rsx(e,r,x.id)===sex&&pmOk(e,r,x.id)&&x.pl<f).length});
+  const out={N,cat,sex,ids,E:ids.map((id,i)=>({id,nk:nkey(pl[id][0],pl[id][1]),e:el[i],nm:nm[i],a0:S0[i].mean,r0:S0[i].rk,a1:S1?S1[i].mean:null,rk:rk0[i],pl:real[i]}))};
+  OBJ.cache[ck]=out;return out}
+/* ---- affichages : Objectifs (à venir) et Réel vs attendu (passé) ---- */
+const objF1=v=>(Math.round(v*10)/10).toString().replace(".",","),objPc=v=>Math.round(v*100)+" %";
+function objSync(){ratingAll();if(OBJ.sig!==FRC.sig){OBJ.sig=FRC.sig;OBJ.fit={};OBJ.cache={}}}
+function objFuture(ci,ei){
+  const c=D.comps[ci],e=c.eps[ei],cat=objCatOf(e);if(!cat||!e.l||e.l.length<3||e.s==="Mixte"||EQ(e))return null;
+  objSync();const ck="F|"+c.k+"|"+e.c+"|"+e.s+"|"+e.l.join(",");if(OBJ.cache[ck])return OBJ.cache[ck];
+  const F=objElo(e.s+"|"+cat,c.d),T=e.l.map(i=>D.tir[i]),el=[],se=[],nm=[];
+  T.forEach(t=>{const o=F.m[nkey(t[0],t[1])];el.push(o?o.e:1500);se.push(o?o.se:250);nm.push(o?o.nm:0)});
+  const S=objSim(el,se,{L:cat==="M9"||cat==="M11"?4:5,n:1500});
+  return OBJ.cache[ck]={c,e,cat,N:T.length,rows:T.map((t,k)=>({i:e.l[k],t,e:el[k],nm:nm[k],...S[k]}))}}
+const objKnown=r=>r.nm>=3;
+function objSheet(ci,ei){
+  const O=objFuture(ci,ei),c=D.comps[ci],e=c.eps[ei];
+  const back=`<div class="btns"><button type="button" class="btn sm" data-eng="${ci}:${ei}">Inscrits</button><button type="button" class="btn sm" data-comp="${ci}">Fiche compétition</button></div>`;
+  if(!O){sheet(`${esc(c.v)} · Objectifs<div class="sub" style="font-weight:400">${esc(epLabel(e))}</div>`,back+'<div class="empty">Objectifs indisponibles : il faut au moins 3 inscrits dans une seule catégorie (pas d\'épreuve mixte ni par équipes).</div>');return}
+  const fav=new Set(favTI()),rows=O.rows.slice().sort((a,b)=>(objKnown(b)-objKnown(a))||a.mean-b.mean||b.e-a.e);
+  const body=back+`<div class="mini">Simulation de l'épreuve (poules puis tableau) avec la force Elo de chaque inscrit à la veille. « Objectif » = place médiane attendue sur ${O.N} inscrits. ${O.rows.filter(r=>!objKnown(r)).length?"Les tireurs dont la force est trop peu connue (moins de 3 matchs) ne reçoivent pas d'objectif mais comptent dans le tableau.":""}</div>`+rows.map(r=>{const t=r.t;
+    return `<div class="li"><div>${fav.has(r.i)?"★ ":""}<button data-t="${r.i}">${esc(t[0])} ${esc(t[1])}</button><br><small>${esc(t[6])} · force ${objKnown(r)?Math.round(r.e):"non estimée"}${objKnown(r)&&r.nm<8?" (provisoire)":""}</small></div><div style="text-align:right">${objKnown(r)?`<b>Objectif ${rkLbl(r.med)}</b><br><small>1er ${objPc(r.p1)} · podium ${objPc(r.pod)} · top 8 ${objPc(r.t8)}</small>`:`<small>Objectif non estimé</small>`}</div></div>`}).join("");
+  sheet(`${esc(c.v)} · Objectifs<div class="sub" style="font-weight:400">${esc(epLabel(e))} · ${esc(fd(c.d))}</div>`,body)}
+function heroObj(g){
+  const out=[];
+  for(const i of favTI()){for(const c of g.cs){const ci=D.comps.indexOf(c);for(let ei=0;ei<c.eps.length;ei++){const e=c.eps[ei];if(!e.l.includes(i))continue;
+    const O=objFuture(ci,ei);if(!O)continue;const r=O.rows.find(x=>x.i===i);if(!r)continue;
+    out.push(`<button type="button" class="hobjb" data-obj="${ci}:${ei}">${esc(D.tir[i][1])} · ${esc(e.c.split(", ")[0])} : ${objKnown(r)?`objectif ${rkLbl(r.med)} (podium ${objPc(r.pod)})`:"objectif non estimé"}</button>`);break}}}
+  return out.slice(0,3).join("")}
+/* épreuves passées */
+function objAtt(c,e,r,id){const sex=rsx(e,r,id)||e.s;objSync();const o=objPast(c,e,r,sex);if(!o)return null;const x=o.E.find(z=>String(z.id)===String(id));return x?{...x,N:o.N,cat:o.cat}:null}
+function attBlock(c,e,r,id){
+  const a=objAtt(c,e,r,id);if(!a)return"";
+  if(a.nm<3)return `<div class="mini">Réel vs attendu : la force de ce tireur était trop peu connue avant cette épreuve (moins de 3 matchs), pas d'attendu fiable.</div>`;
+  const sg=v=>(v>0?"+":"")+objF1(v),tot=a.a0-a.pl;
+  const col=v=>Math.abs(v)<.5?"":`style="color:var(--${v>0?"good":"bad"})"`;
+  const rows=[`<div class="li"><div>Avant l'épreuve<br><small>force ${Math.round(a.e)} · ${a.N} tireurs</small></div><div style="text-align:right"><b>place attendue ${objF1(a.a0)}</b></div></div>`];
+  if(a.a1!==null&&a.rk!==null)rows.push(`<div class="li"><div>Après les poules<br><small>rang ${a.rk} (attendu ${objF1(a.r0)}) : ${a.rk<a.r0-.5?"mieux":a.rk>a.r0+.5?"moins bien":"comme"} que prévu</small></div><div style="text-align:right"><b>place attendue ${objF1(a.a1)}</b><br><small ${col(a.a0-a.a1)}>${sg(a.a0-a.a1)} place${Math.abs(a.a0-a.a1)>=2?"s":""} grâce aux poules</small></div></div>`);
+  rows.push(`<div class="li"><div>Place finale<br><small>${a.a1!==null?`tableau : ${sg(a.a1-a.pl)} place${Math.abs(a.a1-a.pl)>=2?"s":""} vs attendu après poules`:"classement après poules indisponible"}</small></div><div style="text-align:right"><b>${rkLbl(a.pl)}</b><br><small ${col(tot)}>${sg(tot)} vs attendu</small></div></div>`);
+  return `<div class="sec" style="margin-top:0">Réel vs attendu</div><div class="list">${rows.join("")}</div>`}
+/* carte de l'onglet Analyse : toute la saison, dans la catégorie choisie */
+function attCard(nk,CF){
+  const L=[];objSync();
+  D.comps.forEach(c=>{if(!inSeason(c)||c.fie||c.go)return;c.eps.forEach(e=>{const X=resOf(c,e);if(!X||!X.res||EQ(e))return;if(CF&&objCatOf(e)!==CF)return;
+    X.res.forEach(r=>{const id=Object.keys(r.players||{}).find(i=>nkey(r.players[i][0],r.players[i][1])===nk);if(!id||!pmOk(e,r,id))return;
+      const a=objAtt(c,e,r,id);if(a&&a.nm>=3)L.push({c,e,a})})})});
+  L.sort((x,y)=>x.c.d.localeCompare(y.c.d));
+  if(!L.length)return `<div class="card2 k3c"><h4>Réel vs attendu</h4><div class="h">Pas encore assez de résultats avec une force connue avant l'épreuve${CF?" en "+esc(KL(CF)):""}.</div></div>`;
+  const sg=v=>(v>0?"+":"")+objF1(v),tot=L.reduce((s,x)=>s+(x.a.a0-x.a.pl),0),avg=tot/L.length;
+  const pp=L.filter(x=>x.a.a1!==null),gpoule=pp.length?pp.reduce((s,x)=>s+(x.a.a0-x.a.a1),0)/pp.length:null,gtab=pp.length?pp.reduce((s,x)=>s+(x.a.a1-x.a.pl),0)/pp.length:null;
+  const col=v=>Math.abs(v)<.3?"":`style="color:var(--${v>0?"good":"bad"})"`;
+  const lst=L.slice().reverse().map(x=>{const d=x.a.a0-x.a.pl;return `<div class="li"><div><b>${esc(fd(x.c.d))}</b> · ${esc(x.c.v)}<br><small>attendu ${objF1(x.a.a0)} sur ${x.a.N}${x.a.a1!==null?` · après poules ${objF1(x.a.a1)}`:""}</small></div><div style="text-align:right"><b>${rkLbl(x.a.pl)}</b><br><small ${col(d)}>${sg(d)}</small></div></div>`}).join("");
+  return `<div class="card2 k3c"><h4>Réel vs attendu</h4><div class="h" style="margin:-4px 0 8px">Place finale comparée à la place attendue d'après sa force à la veille de chaque épreuve (simulation poules puis tableau). Positif = mieux que prévu.</div>
+  <div class="tiles"><div class="hi"><b ${col(avg)}>${sg(avg)}</b><small>places / épreuve</small></div>${gpoule!==null?`<div><b ${col(gpoule)}>${sg(gpoule)}</b><small>dû aux poules</small></div><div><b ${col(gtab)}>${sg(gtab)}</b><small>dû au tableau</small></div>`:""}<div><b>${L.length}</b><small>épreuve${L.length>1?"s":""}</small></div></div>
+  <div class="list">${lst}</div></div>`}
+
+</script>
