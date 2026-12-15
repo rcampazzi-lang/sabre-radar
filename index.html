@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sabre Radar"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#D9541E"><script>(function(){var B="1797316660";try{if(location.search.indexOf("v=")>-1&&location.search.indexOf("v="+B)>-1)return;fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B="(\d+)"/);if(m&&m[1]!==B){location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})()</script><title>Sabre Radar</title>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sabre Radar"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#D9541E"><script>(function(){var B="1797322281";try{if(location.search.indexOf("v=")>-1&&location.search.indexOf("v="+B)>-1)return;fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B="(\d+)"/);if(m&&m[1]!==B){location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})()</script><title>Sabre Radar</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -2533,9 +2533,9 @@ function statsHTML(t,idx){
   const all0=statsAll(),nk=nkey(t[0],t[1]),me0=all0[nk];
   if(!me0||!me0.ne)return `<div class="empty">Pas encore de résultats Greg pour ce tireur cette saison.</div>`;
   const ECS=Object.keys(me0.ec).sort((a,b)=>KCATS.indexOf(a)-KCATS.indexOf(b));
-  if(STCT&&!ECS.includes(STCT))STCT="";
+  if(!STCT||!ECS.includes(STCT))STCT=ECS.includes(pcat(t[3]))?pcat(t[3]):(ECS.slice().sort((a,b)=>me0.ec[b]-me0.ec[a])[0]||"");
   const all=STCT?statsAll(STCT):all0,me=all[nk];
-  const pri=t[3]&&pcat(t[3])||ECS[0],cchips=ECS.length>1?`<div class="schips">${[["","Toutes"]].concat(ECS.map(c=>[c,KL(c)+(KCATS.indexOf(c)>KCATS.indexOf(pri)?" surclassé":"")])).map(([c,l])=>`<button aria-pressed="${STCT===c}" data-scat="${c}" data-sti="${idx}">${esc(l)}</button>`).join("")}</div>`:"";
+  const pri=t[3]&&pcat(t[3])||ECS[0],cchips=ECS.length>1?`<div class="schips">${[].concat(ECS.map(c=>[c,KL(c)+(KCATS.indexOf(c)>KCATS.indexOf(pri)?" surclassé":"")])).map(([c,l])=>`<button aria-pressed="${STCT===c}" data-scat="${c}" data-sti="${idx}">${esc(l)}</button>`).join("")}</div>`:"";
   if(!me||!me.ne)return `<div class="stats">${cchips}<div class="empty">Pas de résultat dans cette catégorie.</div></div>`;
   DUELT=idx;
   const {sx,cat}=sMain(me);
@@ -2672,18 +2672,20 @@ function epMatchList(R,id,LIM){
   T.sort((x,y)=>y.r-x.r);
   return out.concat(T);
 }
+const CPL=cp=>{const [c,s]=String(cp.lab||'|').split('|');return c.split(',').map(x=>KL(x)).join('/')+' '+(s==='Dames'?'D':s==='Hommes'?'H':s)};
 function epCompare(ci,ei,gi,R,G,id,a,fp,cr){
   const pp=R.players[id],nk=nkey(pp[0],pp[1]);
   const met=(a,fp,n,cr)=>{a=a||{pm:0,pw:0,ptd:0,ptr:0,tw:0,tl:0,ttd:0,ttr:0};const td=a.ptd+a.ttd,tr=a.ptr+a.ttr,tm=a.tw+a.tl;
     return {place:fp&&n>1?(n-fp)/(n-1):null,pool:a.pm>=3?a.pw/a.pm:null,touch:td+tr>0?td/(td+tr):null,tab:tm>=1?a.tw/tm:null,gain:fp&&cr?cr.pl-fp:null}};
   const sigE=(c,e,f,n)=>[c.d,c.v,epLabel(e),f,n].join('|');
+  const catK=e=>e.c.split(', ').map(x=>pcat(x)||x).join(','),sxK=(e,r,i)=>rsx(e,r,i)||e.s,myK=catK(D.comps[ci].eps[ei])+'|'+sxK(D.comps[ci].eps[ei],R,id);
   const me=met(a,fp,G.n,cr),O=[],seen=new Set([sigE(D.comps[ci],D.comps[ci].eps[ei],fp,G.n)]);
   D.comps.forEach((c2,ci2)=>{if(!inSeason(c2))return;c2.eps.forEach((e2,ei2)=>{if(ci2===ci&&ei2===ei)return;const X2=resOf(c2,e2);if(!X2||!X2.res)return;
-    X2.res.forEach((r2,g2)=>{const f=Object.keys(r2.players||{}).find(i=>nkey(r2.players[i][0],r2.players[i][1])===nk);if(!f||!pmOk(e2,r2,f))return;
+    X2.res.forEach((r2,g2)=>{const f=Object.keys(r2.players||{}).find(i=>nkey(r2.players[i][0],r2.players[i][1])===nk);if(!f||!pmOk(e2,r2,f))return;if(catK(e2)+'|'+sxK(e2,r2,f)!==myK)return;/* même catégorie et même sexe seulement */
       const G2=epAgg(r2),a2=G2.A[f],fp2=G2.fin[f];if(!a2&&fp2===undefined)return;
       const sg2=sigE(c2,e2,fp2,G2.n);if(seen.has(sg2))return;seen.add(sg2);
       O.push({c:c2,e:e2,ci:ci2,ei:ei2,g:g2,id:f,fp:fp2,n:G2.n,m:met(a2,fp2,G2.n,G2.cp.find(x=>String(x.id)===String(f)))})})})});
-  if(!O.length)return {none:true};
+  if(!O.length)return {none:true,lab:myK};
   const avg=k=>{const v=O.map(x=>x.m[k]).filter(x=>x!==null&&x!==undefined);return v.length?v.reduce((p,q)=>p+q,0)/v.length:null};
   const pc=v=>Math.round(v*100)+" %",sg=v=>(v>0?"+":"")+Math.round(v);
   const ROWS=[["place","Place (mieux que … des tireurs)",pc],["pool","Victoires en poule",pc],["touch","Touches marquées",pc],["tab","Victoires en tableau",pc],["gain","Places gagnées après les poules",v=>(v>0?"+":"")+(Math.round(v*10)/10)]];
@@ -2696,7 +2698,7 @@ function epCompare(ci,ei,gi,R,G,id,a,fp,cr){
   const ver=sc===null?null:sc>=0.08?["Meilleure compétition que d'habitude","good"]:sc<=-0.08?["En dessous de son niveau habituel","bad"]:["Dans ses standards","mute"];
   let why="";if(dd.length){const top=dd.slice().sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]))[0];why=`Écart le plus net : ${LBL[top[0]]} (${top[1]>0?"+":""}${Math.round(top[1]*100)} pts par rapport à d'habitude).`}
   const lst=O.slice().sort((x,y)=>y.c.d.localeCompare(x.c.d)).slice(0,8).map(x=>`<div class="li"><div><b>${esc(fd(x.c.d))}</b> · ${clk(x.c)}<br><small>${esc(epLabel(x.e))}</small></div><span style="display:flex;align-items:center;gap:6px">${x.fp?`<span class="rk">${esc(rkLbl(x.fp))}${x.n?` / ${x.n}`:""}</span>`:""}<button type="button" class="rs" data-fe="${x.ci}:${x.ei}:${x.g}:${x.id}">Sa fiche</button></span></div>`).join("");
-  return {ver,why,tb,lst,n:O.length};
+  return {ver,why,tb,lst,n:O.length,lab:myK};
 }
 const EPS={key:"",tab:"res",f:"all",args:null};
 function cRow(label,v,P,hi,fmt,desc){
@@ -2740,7 +2742,7 @@ function epFiche(ci,ei,gi,pid){
   let panel="";
   if(EPS.tab==="res"){
     const best=MT.filter(m=>m.w&&eo(m)!==null).sort((x,y)=>eo(y)-eo(x))[0],worst=MT.filter(m=>!m.w&&eo(m)!==null).sort((x,y)=>eo(x)-eo(y))[0];
-    const vd=CP.ver?`<div class="vd" style="padding:10px 12px;border-radius:12px;margin:0 0 10px;background:var(--${CP.ver[1]==="mute"?"fill":CP.ver[1]+"-soft"})"><b style="color:${CP.ver[1]==="mute"?"inherit":"var(--"+CP.ver[1]+")"}">${CP.ver[0]}</b><div class="mini" style="margin:3px 0 0">${esc(CP.why)} Comparé à ${CP.n} autre${CP.n>1?"s":""} épreuve${CP.n>1?"s":""} de la saison${CP.n<3?" (peu de recul)":""}.</div></div>`:`<div class="mini" style="margin:0 0 10px">Pas d'autre compétition de la saison avec résultats : pas de comparaison possible.</div>`;
+    const vd=CP.ver?`<div class="vd" style="padding:10px 12px;border-radius:12px;margin:0 0 10px;background:var(--${CP.ver[1]==="mute"?"fill":CP.ver[1]+"-soft"})"><b style="color:${CP.ver[1]==="mute"?"inherit":"var(--"+CP.ver[1]+")"}">${CP.ver[0]}</b><div class="mini" style="margin:3px 0 0">${esc(CP.why)} Comparé à ${CP.n} autre${CP.n>1?"s":""} épreuve${CP.n>1?"s":""} ${esc(CPL(CP))} de la saison${CP.n<3?" (peu de recul)":""}.</div></div>`:`<div class="mini" style="margin:0 0 10px">Pas d'autre compétition de la saison avec résultats : pas de comparaison possible.</div>`;
     const par=[a.pp?`Poule : ${a.pp.pl}${a.pp.pl===1?"er":"e"} sur ${a.pp.sz}`:"",cr?`Après les poules : ${cr.pl}${cr.pl===1?"er":"e"} sur ${G.cp.length}`:"",fp?`Place finale : ${rkLbl(fp)}`:""].filter(Boolean);
     const gain=fp&&cr?cr.pl-fp:null;
     const mt=m=>`${fe(m.oid)} ${eo(m)!==null?`<small>(Elo ${Math.round(eo(m))})</small>`:""} · ${esc(m.sc)} · <small>${esc(m.g)}</small>`;
@@ -2760,7 +2762,7 @@ function epFiche(ci,ei,gi,pid){
     if(fp)rows+=ms("Place finale",`${rkLbl(fp)}${G.n?" / "+G.n:""}`);
     panel=`<div class="mini" style="margin:0 0 6px">${nW} V, ${nL} D · ${a.ptd+a.ttd} touches données, ${a.ptr+a.ttr} reçues</div>${rows||'<div class="empty">Aucun match pour ce filtre.</div>'}`;
   }else if(EPS.tab==="cmp"){
-    panel=CP.none?`<div class="mini">Pas d'autre compétition de la saison avec résultats pour ce tireur : comparaison impossible.</div>`:`<div class="mini" style="margin:0 0 6px">Cette compétition comparée à ses ${CP.n} autre${CP.n>1?"s":""} épreuve${CP.n>1?"s":""} de la saison.</div><div class="list">${CP.tb}</div><div class="sec">Ses autres compétitions</div><div class="list">${CP.lst}</div>`;
+    panel=CP.none?`<div class="mini">Pas d'autre compétition de la saison dans cette catégorie (${esc(CPL(CP))}) avec résultats pour ce tireur : comparaison impossible.</div>`:`<div class="mini" style="margin:0 0 6px">Cette compétition comparée à ses ${CP.n} autre${CP.n>1?"s":""} épreuve${CP.n>1?"s":""} ${esc(CPL(CP))} de la saison.</div><div class="list">${CP.tb}</div><div class="sec">Ses autres compétitions</div><div class="list">${CP.lst}</div>`;
   }else{
     panel=`${a.pm?`<div class="sec">Poules (comparé aux autres tireurs de l'épreuve)</div>`:""}
   ${cRow("Victoires en poule",rate(a.pw,a.pm,3),F(x=>rate(x.pw,x.pm,3)),1,pct)}
@@ -3819,7 +3821,7 @@ function build(CF){
         const lim=pLim(R,e);
         const seen=new Set();
         const touch=id=>{const k=K(id);if(!k)return null;const o=gp(k,NM(id),pl[id][2]||"");if(pl[id][2])o.club=pl[id][2];
-          if(!seen.has(id)){seen.add(id);const sx=rsx(e,R,id),pc=pcat(pl[id][3])||single;if(sx&&pc){const g=sx+"|"+pc;o.grp[g]=(o.grp[g]||0)+1}}return o};
+          if(!seen.has(id)){seen.add(id);const sx=rsx(e,R,id),pc=single||pcat(pl[id][3]);if(sx&&pc){const g=sx+"|"+pc;o.grp[g]=(o.grp[g]||0)+1}}return o};
         const add=(a,b,sa,sb,wa,st,extra)=>{if(R.pm&&rsx(e,R,a)!==e.s)return;const A=touch(a),B=touch(b);if(!A||!B||A.k===B.k)return;
           PAIR.add(A.k<B.k?A.k+"~"+B.k:B.k+"~"+A.k);
           const base={c,e,ek,d:c.d,st,lim,...extra};
@@ -4032,7 +4034,7 @@ function nextField(t,idx,o){const cat=pcat(t[3])||"",sx=o&&o.g;const sOK=e=>!sx|
   if(ns.length)return {n:ns[Math.floor(ns.length/2)],src:`un peloton d’environ ${ns[Math.floor(ns.length/2)]} tireurs (taille habituelle en ${KL(cat)}, pas d’inscription à venir)`};
   return {n:16,src:""}}
 function anaHTML(t,idx){
-  nkMe=nkey(t[0],t[1]);const CF=STCT||"";const P=build(CF),o=P[nkMe];
+  nkMe=nkey(t[0],t[1]);if(!STCT){const e0=(statsAll()[nkMe]||{ec:{}}).ec,ks=Object.keys(e0);STCT=e0[pcat(t[3])]?pcat(t[3]):(ks.sort((a,b)=>e0[b]-e0[a])[0]||"")}const CF=STCT||"";const P=build(CF),o=P[nkMe];
   if(!o||(!o.M.length&&!o.C.length))return `<div class="empty">Pas encore de résultats pour ce tireur${CF?" dans cette catégorie":""}.</div>`;
   CUR={P,o};
   return `<div class="k3note">Toutes les données disponibles dans l’appli (saisons et archive), ${o.M.length} matchs et ${o.C.length} classements.${CF?" Catégorie "+esc(KL(CF))+" seulement.":""}</div>`+(()=>{const RC=CF||pcat(t[3])||"";const P2=RC?build(RC):P,o2=P2[nkMe];return o2&&o2.M.length?profil(P2,o2,nkMe,RC):profil(P,o,nkMe,"")})()+reseau(P,o)+pouleTab(o)+adn(o)+progression(o,nextField(t,idx,o))}
